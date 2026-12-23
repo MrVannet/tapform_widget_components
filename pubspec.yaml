@@ -3,9 +3,6 @@ description: >-
   Lightweight, themeable Flutter Button and TextField components with async
   actions, validation, input presets, light/dark mode and safe JSON styling.
 version: 0.0.1
-# Distributed through GitHub only. This blocks `dart pub publish`, so the
-# package cannot be published to pub.dev by accident.
-publish_to: 'none'
 repository: https://github.com/MrVannet/tapform_widget_components
 issue_tracker: https://github.com/MrVannet/tapform_widget_components/issues
 

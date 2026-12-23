@@ -12,4 +12,4 @@ Read DEVELOPMENT_PROMPT.md. Use relevant skills under .github/skills; do not ass
 - dynamic-styling: theme and JSON styles
 - motion-accessibility: animations and inclusive UI
 - testing-quality: verification
-- pubdev-release: documentation and CI (the package is not published to pub.dev; it is distributed through GitHub)
+- pubdev-release: documentation and CI (the package is published to pub.dev from version tags by release.yaml, and is also available from GitHub)
