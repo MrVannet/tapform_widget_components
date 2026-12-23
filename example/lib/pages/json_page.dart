@@ -26,9 +26,17 @@ const _sampleJson = '''{
     "motion": { "pressScale": 0.94, "durationMs": 180 }
   },
   "textField": {
-    "borderType": "outline",
-    "borderRadius": 4,
-    "focusedBorderColor": "#00695C"
+    "variant": "outlined",
+    "size": "medium",
+    "style": {
+      "borderRadius": 4,
+      "focusedBorderColor": "#00695C",
+      "states": { "error": { "borderWidth": 2 } }
+    },
+    "variants": {
+      "filled": { "backgroundColor": "#E0F2F1" }
+    },
+    "motion": { "enableErrorShake": true, "durationMs": 180 }
   }
 }''';
 

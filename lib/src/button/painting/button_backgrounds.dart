@@ -33,42 +33,58 @@ class OuterShadowPainter extends CustomPainter {
   final TextDirection textDirection;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    if (shadows.isEmpty) return;
-    final rect = Offset.zero & size;
-    final outline = shape.getOuterPath(rect, textDirection: textDirection);
-    var extent = 0.0;
-    for (final shadow in shadows) {
-      extent = [
-        extent,
-        shadow.blurRadius * 2 + shadow.spreadRadius.abs(),
-        shadow.offset.dx.abs() + shadow.blurRadius * 2,
-        shadow.offset.dy.abs() + shadow.blurRadius * 2,
-      ].reduce((a, b) => a > b ? a : b);
-    }
-    final outside = Path.combine(
-      PathOperation.difference,
-      Path()..addRect(rect.inflate(extent + 1)),
-      outline,
-    );
-    canvas
-      ..save()
-      ..clipPath(outside);
-    for (final shadow in shadows) {
-      final shadowRect = rect.shift(shadow.offset).inflate(shadow.spreadRadius);
-      canvas.drawPath(
-        shape.getOuterPath(shadowRect, textDirection: textDirection),
-        shadow.toPaint(),
+  void paint(Canvas canvas, Size size) => paintOuterShadows(
+        canvas,
+        Offset.zero & size,
+        shape,
+        shadows,
+        textDirection,
       );
-    }
-    canvas.restore();
-  }
 
   @override
   bool shouldRepaint(OuterShadowPainter oldDelegate) =>
       oldDelegate.shape != shape ||
       oldDelegate.textDirection != textDirection ||
       !_listEquals(oldDelegate.shadows, shadows);
+}
+
+/// Paints [shadows] for [shape] laid out in [rect], outside the shape only,
+/// so they never darken a translucent fill. Internal; shared with the text
+/// field borders.
+void paintOuterShadows(
+  Canvas canvas,
+  Rect rect,
+  ShapeBorder shape,
+  List<BoxShadow> shadows,
+  TextDirection? textDirection,
+) {
+  if (shadows.isEmpty) return;
+  final outline = shape.getOuterPath(rect, textDirection: textDirection);
+  var extent = 0.0;
+  for (final shadow in shadows) {
+    extent = [
+      extent,
+      shadow.blurRadius * 2 + shadow.spreadRadius.abs(),
+      shadow.offset.dx.abs() + shadow.blurRadius * 2,
+      shadow.offset.dy.abs() + shadow.blurRadius * 2,
+    ].reduce((a, b) => a > b ? a : b);
+  }
+  final outside = Path.combine(
+    PathOperation.difference,
+    Path()..addRect(rect.inflate(extent + 1)),
+    outline,
+  );
+  canvas
+    ..save()
+    ..clipPath(outside);
+  for (final shadow in shadows) {
+    final shadowRect = rect.shift(shadow.offset).inflate(shadow.spreadRadius);
+    canvas.drawPath(
+      shape.getOuterPath(shadowRect, textDirection: textDirection),
+      shadow.toPaint(),
+    );
+  }
+  canvas.restore();
 }
 
 bool _listEquals<T>(List<T> a, List<T> b) {
