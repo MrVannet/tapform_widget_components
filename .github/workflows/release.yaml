@@ -1,9 +1,18 @@
 name: Release
 
-# Pushing a version tag (for example `v0.0.1`) checks the package and
-# creates a GitHub release with that version's CHANGELOG section. Nothing
-# is published to pub.dev: the owner publishes there manually
-# (`flutter pub publish`), and only when they decide to.
+# Pushing a version tag (for example `v0.0.2`) checks the package, creates
+# a GitHub release with that version's CHANGELOG section and publishes the
+# package to pub.dev.
+#
+# Publishing uses pub.dev's automated publishing (GitHub OIDC, no stored
+# secret). One-time setup:
+#   1. Publish the first version manually (`flutter pub publish`); pub.dev
+#      can't enable automated publishing for a package that doesn't exist.
+#   2. On pub.dev: package Admin > Automated publishing > Enable publishing
+#      from GitHub Actions. Repository: MrVannet/tapform_widget_components,
+#      tag pattern: v{{version}}. Optionally require the `pub.dev`
+#      environment, and add reviewers to it under the repository's
+#      Settings > Environments to approve each publish.
 on:
   push:
     tags: ['v*']
@@ -67,3 +76,24 @@ jobs:
             --title "${GITHUB_REF_NAME}" \
             --notes-file release-notes.md \
             --verify-tag
+
+  publish:
+    name: Publish to pub.dev
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: pub.dev
+    permissions:
+      contents: read
+      # pub.dev authenticates the workflow with a GitHub OIDC token.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      # Requests the OIDC token and registers it for https://pub.dev.
+      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter pub publish --dry-run
+      - run: flutter pub publish --force
