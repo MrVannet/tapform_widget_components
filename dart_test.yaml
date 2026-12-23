@@ -1,0 +1,4 @@
+# Golden tests compare rendered images, which differ between operating
+# systems. They run locally only; CI excludes them.
+tags:
+  golden:

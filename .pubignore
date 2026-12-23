@@ -1,0 +1,15 @@
+# A .pubignore replaces .gitignore for this directory when publishing, so the
+# relevant .gitignore entries are repeated here.
+.dart_tool/
+.idea/
+*.iml
+/build/
+/coverage/
+/pubspec.lock
+.DS_Store
+
+# Development-process files that are not useful to package users.
+/doc/
+/AGENTS.md
+/DEVELOPMENT_PROMPT.md
+/INSTALL.md
