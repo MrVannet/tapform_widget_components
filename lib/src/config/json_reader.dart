@@ -25,6 +25,9 @@ class JsonReader {
   /// Keys present in this object.
   Iterable<String> get keys => _json.keys;
 
+  /// Whether [key] is present and holds a number.
+  bool isNumber(String key) => _json[key] is num;
+
   /// Throws if this object contains a key that is not in [allowed].
   void checkKeys(Set<String> allowed) {
     for (final key in _json.keys) {

@@ -35,22 +35,59 @@ Initial release.
   hold-to-repeat, a custom formatter and screen-reader announcements.
 
 ### TapformTextField
-* Standard, email, password, search, numeric and multiline presets.
-* `Form` integration (validate, save, reset), `errorText` override,
-  `errorMaxLines` and `helperMaxLines`.
-* Clear button, password visibility toggle, debounced change callback.
-* Preset input formatters followed by caller formatters; numeric preset with
-  optional minus sign and decimal separator (`.` or `,`, stored as `.`).
-* Caller-owned controllers and focus nodes are never disposed.
-* `TapformValidators`: `required`, `email`, `minLength`, `maxLength`, `pattern`,
-  `compose`.
+* Eleven input types with named constructors: text, email, password,
+  search, phone, number, currency, url, percentage, multiline and credit
+  card.
+  * Phone: country selector, formatting as you type, E.164 output.
+  * Number, currency and percentage: configurable separators, grouping,
+    decimals and range; currency amounts in exact integer minor units.
+  * Credit card: brand detection, grouping, Luhn validation and masking
+    when unfocused.
+  * Password: strength meter.
+  * URL: normalisation.
+  * Non-ASCII digits are accepted and stored as ASCII.
+* Twelve variants with named constructors: outlined, filled, underline,
+  borderless, rounded, pill, floating, gradient, shadow, glass, neumorphic
+  and minimal.
+* Five sizes with exact heights (32–64 dp) and 48 dp tap targets; seven
+  shapes, any `BorderRadius` or custom `InputBorder`s.
+* Ten interaction states with fixed precedence and per-state styles; error,
+  warning, success and helper messages with icons; counter; loading
+  indicator; label inside or above.
+* `Form` integration: `isRequired`, `validator`, debounced `asyncValidator`
+  with stale-result protection, `validateOnChange`, `validateOnFocusLost`,
+  `TapformTextField.validateForm`, `TapformTextFieldState.validateAsync`,
+  `onValidationChanged`.
+* Clear button, password toggle, debounced change callback, focus callback
+  and state restoration.
+* Motion: focus glow, error shake, animated gradient border, success check
+  and counter pulse; reduced-motion support and optional haptics.
+* Caller-owned controllers and focus nodes are never disposed; nothing
+  typed is logged or persisted.
+* `TapformValidators`: `required`, `email`, `minLength`, `maxLength`,
+  `pattern`, `password`, `phone`, `integer`, `decimal`, `numberRange`,
+  `currency`, `url`, `percentage`, `otp`, `pin`, `creditCard`, `matches`,
+  `compose`, `requiredValue` and `composeAll`.
+
+### Specialised fields
+* `TapformDateField` and `TapformTimeField` with the Material pickers.
+* `TapformDropdownField` (single and `.multiple`, searchable).
+* `TapformAutocompleteField` (local or asynchronous suggestions).
+* `TapformTagsField`.
+* `TapformFileField` with an injectable picker.
+* `TapformOtpField` and `TapformPinField`.
+* `TapformQuantityField`.
+* All of them share the text field's variants, sizes, states, theme and
+  motion.
 
 ### Styling
-* Immutable `TapformButtonStyle`, `TapformGlassStyle`, `TapformButtonMotion`
-  and `TapformTextFieldStyle` with `copyWith`, `merge`, `lerp` and equality.
+* Immutable `TapformButtonStyle`, `TapformGlassStyle`, `TapformButtonMotion`,
+  `TapformTextFieldStyle`, `TapformTextFieldStateStyle` and
+  `TapformTextFieldMotion` with `copyWith`, `merge`, `lerp` and equality.
 * `TapformComponentsTheme` `ThemeExtension`, holding `TapformButtonThemeData`
-  (base, per-size, per-variant and named custom button styles, motion), the
-  text field style and animation settings.
+  (base, per-size, per-variant and named custom button styles, motion),
+  `TapformTextFieldThemeData` (default variant and size, base, per-size and
+  per-variant styles, motion) and animation settings.
 * Light and dark mode from the Material `ColorScheme`; animated runtime
   theme changes; reduced-motion support.
 * Strict JSON configuration (schema version 1) with path-based

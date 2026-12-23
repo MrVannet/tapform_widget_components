@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../theme/tapform_components_theme.dart';
+import 'core/press_repeater.dart';
 import 'tapform_button.dart';
 import 'tapform_button_motion.dart';
 import 'tapform_button_style.dart';
@@ -145,12 +144,7 @@ class TapformQuantityStepper extends StatefulWidget {
 }
 
 class _TapformQuantityStepperState extends State<TapformQuantityStepper> {
-  static const Duration _repeatInterval = Duration(milliseconds: 120);
-  static const Duration _fastRepeatInterval = Duration(milliseconds: 50);
-  static const int _ticksBeforeFast = 8;
-
-  Timer? _repeat;
-  int _ticks = 0;
+  final PressRepeater _repeater = PressRepeater();
   int? _lastReported;
   int _direction = 0;
 
@@ -179,7 +173,7 @@ class _TapformQuantityStepperState extends State<TapformQuantityStepper> {
 
   @override
   void dispose() {
-    _stopRepeat();
+    _repeater.dispose();
     super.dispose();
   }
 
@@ -197,29 +191,10 @@ class _TapformQuantityStepperState extends State<TapformQuantityStepper> {
     return true;
   }
 
-  void _startRepeat(int direction) {
-    _stopRepeat();
-    if (!_change(direction)) return;
-    _ticks = 0;
-    _repeat = Timer.periodic(_repeatInterval, (_) => _tick(direction));
-  }
+  void _startRepeat(int direction) =>
+      _repeater.start(() => mounted && _change(direction));
 
-  void _tick(int direction) {
-    if (!mounted || !_change(direction)) {
-      _stopRepeat();
-      return;
-    }
-    _ticks++;
-    if (_ticks == _ticksBeforeFast) {
-      _repeat?.cancel();
-      _repeat = Timer.periodic(_fastRepeatInterval, (_) => _tick(direction));
-    }
-  }
-
-  void _stopRepeat() {
-    _repeat?.cancel();
-    _repeat = null;
-  }
+  void _stopRepeat() => _repeater.stop();
 
   Widget _button({
     required int direction,

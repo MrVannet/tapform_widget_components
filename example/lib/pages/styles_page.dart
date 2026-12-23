@@ -147,9 +147,8 @@ class _StylesPageState extends State<StylesPage> {
   TapformTextFieldStyle _fieldStyle(ColorScheme scheme) {
     final accent = _backgroundColor ?? scheme.primary;
     return TapformTextFieldStyle(
-      borderType: TapformInputBorderType.outline,
-      borderRadius: _radius,
-      fillColor: _tintField ? accent.withValues(alpha: 0.08) : null,
+      borderRadius: BorderRadius.circular(_radius),
+      backgroundColor: _tintField ? accent.withValues(alpha: 0.08) : null,
       focusedBorderColor: accent,
       textStyle: _textStyle.copyWith(fontWeight: FontWeight.w400),
       labelStyle: TextStyle(
@@ -453,15 +452,15 @@ TapformButton.primary(
         _themeSample(),
         _sample(
           title: '5. Style a text field',
-          description: 'TapformTextFieldStyle sets the fill, border colours '
+          description:
+              'TapformTextFieldStyle sets the background, border colours '
               'and fonts of a field.',
           preview: TapformTextField(
             label: 'Promo code',
-            hint: 'SUMMER25',
+            hintText: 'SUMMER25',
             style: TapformTextFieldStyle(
-              borderType: TapformInputBorderType.outline,
-              borderRadius: 12,
-              fillColor: Colors.amber.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+              backgroundColor: Colors.amber.withValues(alpha: 0.12),
               borderColor: Colors.amber.shade700,
               focusedBorderColor: Colors.amber.shade800,
               cursorColor: Colors.amber.shade800,
@@ -477,11 +476,10 @@ TapformButton.primary(
           code: '''
 TapformTextField(
   label: 'Promo code',
-  hint: 'SUMMER25',
+  hintText: 'SUMMER25',
   style: TapformTextFieldStyle(
-    borderType: TapformInputBorderType.outline,
-    borderRadius: 12,
-    fillColor: Colors.amber.withValues(alpha: 0.12),
+    borderRadius: BorderRadius.circular(12),
+    backgroundColor: Colors.amber.withValues(alpha: 0.12),
     borderColor: Colors.amber.shade700,
     focusedBorderColor: Colors.amber.shade800,
     cursorColor: Colors.amber.shade800,

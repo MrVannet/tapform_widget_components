@@ -6,9 +6,9 @@ import '../config/curves.dart';
 import '../config/json_reader.dart';
 import '../config/lerp.dart';
 import '../config/tapform_style_format_exception.dart';
-import '../text_field/tapform_text_field_style.dart';
+import '../text_field/tapform_text_field_theme.dart';
 
-/// Central styling for `TapformButton` and `TapformTextField`.
+/// Central styling for the package's buttons and fields.
 ///
 /// Add it to `ThemeData.extensions` of the app's light and dark themes.
 /// Mounted components rebuild when the theme changes, and `MaterialApp`
@@ -52,7 +52,12 @@ class TapformComponentsTheme extends ThemeExtension<TapformComponentsTheme> {
   ///     "customVariants": { "danger": { "backgroundColor": "#B3261E" } },
   ///     "motion": { "pressScale": 0.95 }
   ///   },
-  ///   "textField": { "borderType": "outline", "borderRadius": 12 }
+  ///   "textField": {
+  ///     "variant": "filled",
+  ///     "style": { "shape": "largeRounded" },
+  ///     "variants": { "glass": { "glass": { "blurSigma": 20 } } },
+  ///     "motion": { "enableErrorShake": false }
+  ///   }
   /// }
   /// ```
   ///
@@ -60,7 +65,7 @@ class TapformComponentsTheme extends ThemeExtension<TapformComponentsTheme> {
   /// from 0 to 2000. `animationCurve` is one of `linear`, `easeIn`,
   /// `easeOut`, `easeInOut`, `easeOutCubic`, `fastOutSlowIn` or
   /// `easeOutBack`. `button` follows `TapformButtonThemeData.fromJson` and
-  /// `textField` follows `TapformTextFieldStyle.fromJson`.
+  /// `textField` follows `TapformTextFieldThemeData.fromJson`.
   ///
   /// Parsing is strict: unknown keys, wrong types, non-finite numbers and
   /// out-of-range values throw [TapformStyleFormatException], and nothing is
@@ -71,12 +76,13 @@ class TapformComponentsTheme extends ThemeExtension<TapformComponentsTheme> {
   /// Settings for buttons and quantity steppers.
   final TapformButtonThemeData? button;
 
-  /// Base style for every text field.
-  final TapformTextFieldStyle? textField;
+  /// Settings for `TapformTextField` and the specialised fields.
+  final TapformTextFieldThemeData? textField;
 
   /// Duration of state transitions. Defaults to 150 milliseconds. When the
   /// platform asks to reduce motion, transitions are instant. Buttons can
-  /// override it with `TapformButtonMotion.duration`.
+  /// override it with `TapformButtonMotion.duration` and fields with
+  /// `TapformTextFieldMotion.duration`.
   final Duration? animationDuration;
 
   /// Curve of state transitions. Defaults to [Curves.easeInOut].
@@ -109,7 +115,7 @@ class TapformComponentsTheme extends ThemeExtension<TapformComponentsTheme> {
   @override
   TapformComponentsTheme copyWith({
     TapformButtonThemeData? button,
-    TapformTextFieldStyle? textField,
+    TapformTextFieldThemeData? textField,
     Duration? animationDuration,
     Curve? animationCurve,
   }) {
@@ -129,7 +135,7 @@ class TapformComponentsTheme extends ThemeExtension<TapformComponentsTheme> {
     if (other is! TapformComponentsTheme) return this;
     return TapformComponentsTheme(
       button: TapformButtonThemeData.lerp(button, other.button, t),
-      textField: TapformTextFieldStyle.lerp(textField, other.textField, t),
+      textField: TapformTextFieldThemeData.lerp(textField, other.textField, t),
       animationDuration: lerpDiscrete(
         animationDuration,
         other.animationDuration,
@@ -198,6 +204,6 @@ TapformComponentsTheme _parseTheme(JsonReader reader) {
         durationMs == null ? null : Duration(milliseconds: durationMs),
     animationCurve: reader.choice('animationCurve', namedCurves),
     button: button == null ? null : parseButtonTheme(button),
-    textField: textField == null ? null : parseTextFieldStyle(textField),
+    textField: textField == null ? null : parseTextFieldTheme(textField),
   );
 }
