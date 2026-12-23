@@ -10,7 +10,7 @@ Distribution: GitHub only (`https://github.com/MrVannet/tapform_widget_component
 Read AGENTS.md and the relevant .github/skills/*/SKILL.md before changing code. Inspect the existing repository, Flutter/Dart versions, Git status and conventions. Do not overwrite existing work. If the package does not exist, propose `flutter create --template=package tapform_widget_components` from its parent directory.
 
 ## Scope
-Only Button and TextField components. The button family includes `TapformQuantityStepper` (approved 2026-12-21). Supporting styles, themes, validation, animation and configuration are permitted; do not add other public widget families. Target zero third-party runtime dependencies and all six Flutter platforms. Treat the following as proposed requirements until approved.
+Only Button and TextField components. The button family includes `TapformQuantityStepper` (approved 2026-12-21). The TextField family includes `TapformDateField`, `TapformTimeField`, `TapformDropdownField`, `TapformAutocompleteField`, `TapformFileField`, `TapformOtpField`, `TapformPinField`, `TapformTagsField` and `TapformQuantityField` (approved 2026-12-23). Supporting styles, themes, validation, animation and configuration are permitted; do not add other public widget families. Target zero third-party runtime dependencies and all six Flutter platforms. Treat the following as proposed requirements until approved.
 
 ## Proposed requirements
 - Button: filled, outlined, text and icon variants; sizes; leading/trailing icons; loading, disabled, hover, focus and pressed states; synchronous and asynchronous actions with duplicate-submit prevention and error propagation.

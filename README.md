@@ -2,12 +2,14 @@
 
 Lightweight, themeable **Button** and **TextField** components for Flutter.
 They come with nine button types, a quantity stepper, safe async actions,
-input presets, validation, light/dark mode, a motion system, central
-theming and optional JSON styling, and they have no third-party
-dependencies.
+a text field with eleven input types and twelve visual variants, nine
+specialised fields, sync and async validation, light/dark mode, a motion
+system, central theming and optional JSON styling, and they have no
+third-party dependencies.
 
 The components wrap Flutter's Material widgets (`FilledButton`,
-`OutlinedButton`, `TextButton`, `IconButton`, `TextFormField`). You keep
+`OutlinedButton`, `TextButton`, `IconButton`, `TextField`, `FormField`,
+`InputDecorator`, the Material date and time pickers). You keep
 native focus, keyboard, semantics, ink, text editing and `Form` behaviour,
 and colours you don't set follow your app's `ColorScheme` and Material
 button themes.
@@ -26,9 +28,20 @@ button themes.
     border transitions.
 - **`TapformQuantityStepper`**: a controlled quantity control with limits,
   step, long-press repeat and a custom formatter.
-- **`TapformTextField`** with standard, email, password, search, numeric
-  and multiline presets, `Form` validation, a clear button, a password
-  toggle and a debounced change callback.
+- **`TapformTextField`** with eleven input types (text, email, password,
+  search, phone, number, currency, url, percentage, multiline, credit card)
+  and twelve variants (outlined, filled, underline, borderless, rounded,
+  pill, floating, gradient, shadow, glass, neumorphic, minimal).
+  - Five sizes (32–64 dp), seven shapes or any `BorderRadius` or
+    `InputBorder`, ten interaction states with fixed precedence and
+    per-state styles.
+  - `Form` integration with synchronous and debounced asynchronous
+    validation, stale-result protection, `validateForm`, success and
+    warning messages, a counter, a clear button, a password toggle and
+    strength meter, and state restoration.
+- **Specialised fields**: date, time, dropdown (single and multiple),
+  autocomplete, tags, file, OTP, PIN and quantity, all styled like
+  `TapformTextField`.
 - **`TapformComponentsTheme`**: one `ThemeExtension` for everything, with
   layered button styles (base, per size, per appearance, named custom
   variants such as `danger`), motion settings, light and dark mode and
@@ -49,7 +62,7 @@ dependencies:
   tapform_widget_components:
     git:
       url: https://github.com/MrVannet/tapform_widget_components.git
-      ref: main # pin a release tag or commit for reproducible builds
+      ref: v0.0.1 # a release tag; see the GitHub Releases page
 ```
 
 Then run `flutter pub get`. For a private repository, your machine and CI
@@ -266,6 +279,10 @@ builds.
 
 ## Text fields
 
+`TapformTextField` is one widget with eleven input types, twelve visual
+variants, five sizes and full `Form` integration. Nine specialised fields
+build on the same styling (see [Specialised fields](#specialised-fields)).
+
 ```dart
 final formKey = GlobalKey<FormState>();
 
@@ -273,51 +290,218 @@ Form(
   key: formKey,
   child: Column(
     children: [
-      TapformTextField(
-        type: TapformTextFieldType.email,
+      TapformTextField.email(
         label: 'Email',
-        validator: TapformValidators.compose([
-          TapformValidators.required('Enter your email'),
-          TapformValidators.email('Enter a valid email address'),
-        ]),
+        isRequired: true,
+        validator: TapformValidators.email('Enter a valid email address'),
       ),
-      TapformTextField(
-        type: TapformTextFieldType.password,
+      TapformTextField.password(
         label: 'Password',
+        showStrengthIndicator: true,
         validator: TapformValidators.minLength(8, 'Use at least 8 characters'),
       ),
       TapformTextField(
-        type: TapformTextFieldType.search,
-        hint: 'Search',
-        onDebouncedChanged: search, // fires 300 ms after typing stops
+        label: 'Username',
+        variant: TapformTextFieldVariant.filled,
+        asyncValidator: api.checkUsername, // Future<String?> Function(String)
+        validateOnChange: true,
       ),
-      TapformTextField(
-        type: TapformTextFieldType.numeric,
-        label: 'Amount',
-        allowDecimal: true,
+      TapformTextField.currency(
+        label: 'Price',
+        currencyOptions: TapformCurrencyOptions.khr,
+        onAmountChanged: (money) => price = money, // exact minor units
       ),
     ],
   ),
-)
+);
+
+// Submit: runs the synchronous validators, then waits for every
+// asynchronous one.
+if (await TapformTextField.validateForm(formKey)) {
+  formKey.currentState!.save();
+}
 ```
 
-| Preset | Behaviour |
-|---|---|
-| `standard` | Single-line text |
-| `email` | Email keyboard and autofill, whitespace removed, no autocorrect |
-| `password` | Obscured, with a show/hide toggle and password autofill |
-| `search` | Search action and icon, clear button |
-| `numeric` | Digits only; `allowNegative` permits a leading `-`, `allowDecimal` one decimal separator (`.` or `,`, stored as `.`) |
-| `multiline` | At least three lines, growing with content |
+### Input types
 
-Each preset setting can be overridden with the matching parameter
-(`keyboardType`, `textInputAction`, `autofillHints`, `maxLines` and so on).
-Your `inputFormatters` run after the preset's formatters. `errorText` shows
-an error regardless of the validator, for example one returned by a server.
+Pass `type:` or use the named constructor of the same name.
+
+| Type | Behaviour |
+|---|---|
+| `text` | Single-line text |
+| `email` | Email keyboard and autofill, whitespace removed, no autocorrect |
+| `password` | Obscured, show/hide toggle, password autofill, optional strength meter (`showStrengthIndicator`, `strengthEstimator`, `strengthLabels`) |
+| `search` | Search action and icon, clear button |
+| `phone` | Phone keyboard, country selector (`TapformPhoneOptions`), formatting as you type (a leading trunk `0` is kept, a pasted `+` and dial code are removed), `onPhoneChanged` with a `TapformPhoneNumber` (`e164`); without a country, a full international number |
+| `number` | `TapformNumberOptions`: decimals, negative numbers, grouping, separators; `onNumberChanged` |
+| `currency` | `TapformCurrencyOptions` (`usd`, `khr`, `eur` or your own): symbol position, decimal digits, grouping; `onAmountChanged` with `TapformMoney` in integer minor units |
+| `url` | URL keyboard; `normalizeUrl` adds `https://` on submit and focus loss |
+| `percentage` | `TapformPercentageOptions`: range, decimals, `%` suffix; `onPercentageChanged` as percent or fraction |
+| `multiline` | At least three lines, growing with content |
+| `creditCard` | Digits grouped by brand, brand badge, `onCardBrandChanged`, optional masking when unfocused (`TapformCardOptions`) |
+
+Each type's keyboard, input action, autofill hints and formatters can be
+overridden with the matching parameter. Your `inputFormatters` run after the
+type's formatters, and `initialValue` is formatted as if it had been typed.
+Non-ASCII digits (Khmer, Arabic-Indic and others) are accepted and stored as
+ASCII.
+
+### Variants, sizes and shapes
+
+| Variant | Look |
+|---|---|
+| `outlined` | Border with a notched floating label (default) |
+| `filled` | Tinted background, no border |
+| `underline` | Bottom border only |
+| `borderless` | No border or fill |
+| `rounded` | Soft fill and a light border, large radius |
+| `pill` | Stadium-shaped fill |
+| `floating` | Outlined, label always floats on focus or content |
+| `gradient` | Gradient stroke (`borderGradient`), optionally rotating while focused |
+| `shadow` | Raised surface with an elevation shadow |
+| `glass` | Blurred translucent surface (`blurSigma`, `glassOpacity`, `glassTint`) with a solid fallback in high-contrast mode |
+| `neumorphic` | Soft extruded surface with paired light and dark shadows, inset on focus |
+| `minimal` | Label above, thin underline |
+
+Sizes `extraSmall`, `small`, `medium`, `large` and `extraLarge` are 32, 40,
+48, 56 and 64 dp tall, whatever the variant. Shapes are `square`,
+`smallRounded` (4), `mediumRounded` (8), `largeRounded` (16), `extraRounded`
+(24), `pill` and `squircle`; `borderRadius` sets any `BorderRadius`, and
+`enabledBorder`, `focusedBorder`, `errorBorder`, `focusedErrorBorder` and
+`disabledBorder` take any `InputBorder`. Fields smaller than 48 dp keep a
+48 dp tap target.
+
+### States and messages
+
+A field is in one or more of these states, listed from lowest to highest
+precedence: idle, filled, hovered, focused, loading, read-only, success,
+warning, error, disabled. When two states style the same property, the later
+one wins, so an error border stays red while focused and a disabled field
+always looks disabled.
+
+`errorText`, `warningText`, `successText` and `helperText` show below the
+field, in that order of precedence, with an icon, so no state relies on
+colour alone. Errors and warnings are announced by screen readers.
+`isLoading` shows progress in the field; `showCounter` with `maxLength`
+shows a counter that turns to the error colour at the limit.
+
+### Validation
+
+- `validator` and `isRequired` (with `requiredMessage`) run on `Form`
+  validation, and also while typing with `validateOnChange` or when focus
+  leaves with `validateOnFocusLost`.
+- `asyncValidator` runs after the synchronous rules pass, debounced by
+  `validationDebounce` (400 ms). A result for text that has since changed
+  is discarded, a repeated request for the same text is shared, and an
+  exception shows `asyncValidationFailedText` without being rethrown or
+  logged.
+- `TapformTextField.validateForm(formKey)` validates a whole form and waits
+  for every asynchronous validator; `GlobalKey<TapformTextFieldState>`
+  gives `validateAsync()`, `isValidating`, `errorText` and `clear()` for one
+  field.
+- `onValidationChanged` reports each change of the shown error.
+- `TapformValidators` covers `required`, `email`, `minLength`, `maxLength`,
+  `pattern`, `password`, `phone`, `integer`, `decimal`, `numberRange`,
+  `currency`, `url`, `percentage`, `otp`, `pin`, `creditCard` (Luhn) and
+  `matches`, combined with `compose`. `requiredValue` and `composeAll` work
+  on any value type.
+
+### Styling
+
+`TapformTextFieldStyle` holds every visual property, including per-state
+overrides:
+
+```dart
+TapformTextField(
+  label: 'Coupon',
+  style: TapformTextFieldStyle(
+    shape: TapformTextFieldShape.largeRounded,
+    backgroundColor: Colors.amber.withValues(alpha: 0.12),
+    borderColor: Colors.amber.shade700,
+    states: const {
+      TapformFieldState.focused: TapformTextFieldStateStyle(borderWidth: 2),
+      TapformFieldState.error: TapformTextFieldStateStyle(
+        backgroundColor: Color(0x14B3261E),
+      ),
+    },
+  ),
+);
+```
+
+Each property is resolved separately, with later layers winning:
+
+1. The package defaults for the variant and size.
+2. Your app's `InputDecorationTheme` (text styles, padding and fill colour).
+3. The theme's `TapformTextFieldThemeData.style`.
+4. The theme's `sizes[size]`.
+5. The theme's `variants[variant]`.
+6. The field's `style`.
+7. The field's own parameters (`borderColor`, `textStyle`, `shape` and so on).
+
+A value for an active state wins over a base value from any layer.
 
 **Ownership:** a `controller` or `focusNode` you pass in stays yours, and
 the widget never disposes it. When you don't pass one, the widget creates
-its own and cleans it up.
+its own, restores its text with `restorationId`, and cleans it up. The
+widget never logs or persists what is typed: `restorationId` is ignored for
+password, credit card and obscured fields, so their text never reaches the
+platform's saved state.
+
+### Specialised fields
+
+These fields take the same `variant`, `size`, `shape`, `style`, `motion`,
+`label`, messages, `isRequired`, `enabled`, `focusNode` and form
+parameters as `TapformTextField`, follow the same theme and work inside a
+`Form`.
+
+| Widget | Value | Highlights |
+|---|---|---|
+| `TapformDateField` | `DateTime` | Material date picker, `firstDate`/`lastDate`, `selectableDayPredicate`, optional typed input (`allowManualInput`) with range and format messages, clear button |
+| `TapformTimeField` | `TimeOfDay` | Material time picker, 12- or 24-hour display (`use24HourFormat`, else the platform setting) |
+| `TapformDropdownField<T>` | `T` / `List<T>` | `TapformDropdownItem`s with disabled items, subtitles and leading widgets; `.multiple` for multi-select; search, loading and empty states; full keyboard navigation |
+| `TapformAutocompleteField<T>` | `String` text | Local or asynchronous `suggestionsBuilder`, debounced, with stale responses ignored and loading, empty and error states |
+| `TapformTagsField<T>` | `List<T>` | Chips added with Enter or separators, removed with the chip button or Backspace, duplicates prevented, `maxTags`, suggestions, any tag type through `tagFromText` |
+| `TapformFileField` | `List<TapformFile>` | You supply the picker (`TapformFilePicker`), so the package needs no plugin; extension, size and count limits with messages |
+| `TapformOtpField` | `String` | 1–12 cells backed by one text input, so typing, paste, IME and SMS autofill (`AutofillHints.oneTimeCode`) all work; `onCompleted` |
+| `TapformPinField` | `String` | Obscured cells, paste off by default, digits never exposed to screen readers |
+| `TapformQuantityField` | `int` | Typed value plus decrement and increment buttons with hold-to-repeat and arrow keys, clamped to `min`/`max` |
+
+```dart
+TapformDropdownField<String>(
+  label: 'Country',
+  searchable: true,
+  items: const [
+    TapformDropdownItem(value: 'KH', label: 'Cambodia'),
+    TapformDropdownItem(value: 'TH', label: 'Thailand'),
+  ],
+  onChanged: (code) => country = code,
+);
+
+TapformOtpField(
+  label: 'Verification code',
+  onCompleted: (code) => verify(code),
+);
+
+TapformFileField(
+  label: 'Receipt',
+  allowedExtensions: const ['pdf', 'jpg'],
+  maxFileSize: 5 * 1024 * 1024,
+  picker: (request) async {
+    // Adapt any picker plugin, for example file_picker.
+    final result = await FilePicker.platform.pickFiles(
+      allowMultiple: request.allowMultiple,
+      withData: true,
+    );
+    return result?.files
+        .map((f) => TapformFile(name: f.name, size: f.size, bytes: f.bytes))
+        .toList();
+  },
+);
+```
+
+The dropdown, autocomplete and tags menus open below the field, or above
+it when there's no room. They close with Escape or a tap outside, and you
+move through options with the arrow keys and choose with Enter.
 
 ## Theming
 
@@ -350,9 +534,17 @@ MaterialApp(
           },
           motion: const TapformButtonMotion(pressScale: 0.95),
         ),
-        textField: const TapformTextFieldStyle(
-          borderType: TapformInputBorderType.outline,
-          borderRadius: 12,
+        textField: TapformTextFieldThemeData(
+          variant: TapformTextFieldVariant.filled,
+          style: TapformTextFieldStyle(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          sizes: const {
+            TapformTextFieldSize.large: TapformTextFieldStyle(
+              textStyle: TextStyle(fontSize: 18),
+            ),
+          },
+          motion: const TapformTextFieldMotion(enableErrorShake: false),
         ),
       ),
     ],
@@ -390,6 +582,17 @@ and loading changes, by default over 150 ms. `TapformButtonMotion` changes
 button (`motion:`) or in the theme. When the platform asks to reduce motion,
 transitions are instant and the press and gradient animations are off.
 
+Text fields animate border, fill, shadow, label and message changes, and
+can show a focus glow, a short shake when validation fails, a rotating
+gradient border while focused, an animated success check and a counter
+pulse at the limit. `TapformTextFieldMotion` (or the `enableAnimation`,
+`animationDuration`, `animationCurve`, `enableFocusGlow`,
+`enableErrorShake` and `enableHapticFeedback` parameters) controls them per
+field or in the theme. The shake runs only when validation produces an
+error, never while typing. With reduced motion, all of these are off;
+InputDecorator's own 167 ms border and label transition is the one
+animation Flutter does not shorten.
+
 ## JSON styling
 
 ```dart
@@ -412,7 +615,17 @@ final theme = TapformComponentsTheme.fromJson(
     "customVariants": { "danger": { "backgroundColor": "#B3261E", "foregroundColor": "#FFFFFF" } },
     "motion": { "pressScale": 0.95, "durationMs": 180, "enableHapticFeedback": true }
   },
-  "textField": { "borderType": "outline", "borderRadius": 12, "focusedBorderColor": "#1565C0" }
+  "textField": {
+    "variant": "outlined",
+    "size": "medium",
+    "style": {
+      "shape": "largeRounded",
+      "focusedBorderColor": "#1565C0",
+      "states": { "error": { "borderWidth": 2 } }
+    },
+    "variants": { "glass": { "glass": { "blurSigma": 20 } } },
+    "motion": { "enableErrorShake": false, "durationMs": 180 }
+  }
 }
 ```
 
@@ -423,10 +636,12 @@ final theme = TapformComponentsTheme.fromJson(
 - **Text styles** accept `fontSize`, `fontWeight` (100–900),
   `letterSpacing`, `fontFamily` and `color`.
 - **Enums** use their Dart names (`shape`, `iconPosition`, sizes,
-  variants). `alignment`
+  variants, text field states in `states`). `alignment`
   and `textAlign` are `start`, `center` or `end`.
-- **Dart only:** gradients, custom shadows, custom shapes and the glass
-  border gradient can't be described in JSON.
+- **Text field `borderRadius`** is a number or
+  `{topLeft, topRight, bottomLeft, bottomRight}`.
+- **Dart only:** gradients, custom shadows, custom shapes, custom
+  `InputBorder`s and the glass border gradient can't be described in JSON.
 
 Parsing is strict. Unknown keys, wrong types and out-of-range values throw
 a `TapformStyleFormatException` (a `FormatException`) that includes the
@@ -450,6 +665,13 @@ callbacks, widgets or any other code. `toJson()` writes the same format.
   asks for high contrast, glass buttons become opaque.
 - Labels wrap instead of overflowing at large text sizes, and layouts
   mirror in right-to-left languages.
+- Text fields keep a 48 dp tap target at every size, mark required fields
+  for screen readers as well as visually, announce errors and warnings, and
+  show validation states with an icon and text, not colour alone. Every
+  English string (required message, clear and password labels, strength
+  labels, async failure text, field-specific messages) is a parameter, so
+  apps can localise without `intl`. Khmer, other complex scripts and IMEs
+  work as in Flutter's `TextField`.
 - The default colours pass Flutter's contrast guideline in light and dark
   mode. If you set custom colours, or place glass buttons over busy
   backgrounds, checking their contrast is up to you.
@@ -468,6 +690,15 @@ If you used a development build of this package before 0.0.1:
 | JSON `button`, `buttonSizes`, `buttonVariants`, `customButtonVariants` | JSON `button.style`, `button.sizes`, `button.variants`, `button.customVariants` |
 | `loadingSemanticLabel` defaulted to `'Loading'` | Defaults to `loadingText`, then `'Loading'` |
 | Desktop buttons followed `VisualDensity.compact` and shrink-wrapped tap targets | Sizes are exact and tap targets are 48×48 on every platform |
+| `TapformTextFieldType.standard` / `.numeric` | `.text` / `.number`; `allowDecimal` and `allowNegative` moved to `numberOptions: TapformNumberOptions(...)` |
+| `hint:` | `hintText:` |
+| `TapformComponentsTheme(textField: TapformTextFieldStyle(...))` | `TapformComponentsTheme(textField: TapformTextFieldThemeData(style: TapformTextFieldStyle(...)))` |
+| `TapformTextFieldStyle.borderType` / `TapformInputBorderType` | `variant:` (`outlined`, `underline`, `borderless` …) or a custom `InputBorder` |
+| `TapformTextFieldStyle(borderRadius: 12)` | `borderRadius: BorderRadius.circular(12)` or `shape:` |
+| `fillColor` / `disabledFillColor` | `backgroundColor` / `disabledBackgroundColor` |
+| `hasBorderConfiguration` | Removed: the field always draws its variant's border |
+| JSON `textField: {borderType, borderRadius, …}` | JSON `textField: {variant, size, style, sizes, variants, motion}` |
+| Helper and error text inside the `InputDecoration` | Rendered below the field by the package, with icons and success and warning states |
 
 ## Limitations
 
@@ -476,10 +707,29 @@ If you used a development build of this package before 0.0.1:
 - The glass effect needs backdrop blur support; it is drawn by Flutter on
   every platform, but blur is comparatively expensive on low-end devices.
 - Custom `shadows` are not drawn for icon-only buttons; use `elevation`.
-- The numeric preset accepts `.` or `,` as the decimal separator and always
-  stores `.`. When a pasted number mixes both, as in `1,234.56` or
-  `1.234,56`, the last one is the decimal separator. A number with only
-  one kind of separator, such as `1,234`, is read as a decimal (`1.234`).
+- Number, currency and percentage fields use the separators you configure
+  (default `.` decimal and `,` grouping); there's no locale lookup, because
+  the package doesn't depend on `intl`.
+- InputDecorator's 167 ms border and label transition ignores reduced
+  motion; everything the package animates itself respects it.
+- Extra-small and small fields with a label floating inside a non-outlined
+  border grow by a few dp to fit the label; use `labelPlacement: above` or
+  an outlined variant to keep the exact size. Pill and squircle outlined
+  fields float the label inside the border, without a notch.
+- The clear and password buttons inside extra-small and small fields are
+  smaller than 48 dp, although the field itself keeps a 48 dp target.
+- A form reset leaves the autocomplete field's text as it was at its last
+  build, as `TextFormField` does with a controller, rather than restoring
+  `initialValue`.
+- In the tags field, Backspace removes the last tag only with a hardware
+  keyboard; many soft keyboards send no key for Backspace in an empty
+  field. The chip's remove button always works.
+- The dropdown menu builds every item, so very long item lists (thousands)
+  should use the autocomplete field instead.
+- File chips' remove buttons are 32 dp, below the 48 dp target.
+- One-time codes autofill through the platform keyboard
+  (`AutofillHints.oneTimeCode`); reading SMS directly on Android (SMS
+  Retriever) needs a platform plugin and is not included.
 - JSON colours are treated as sRGB. Only the curves `linear`, `easeIn`,
   `easeOut`, `easeInOut`, `easeOutCubic`, `fastOutSlowIn` and
   `easeOutBack`, and the font weights `w100`–`w900`, can be written to
@@ -492,8 +742,12 @@ If you used a development build of this package before 0.0.1:
 The [example](example/) app is an interactive gallery: a button playground
 with every type, size, shape, colour, radius, loading, motion, gradient and
 glass control, a live preview with copyable code, a showcase of all types,
-a light/dark toggle, text field presets, a validated form and a runtime
-JSON theme editor. It adapts to phone and desktop widths.
+a light/dark toggle, a text field playground (variant, type, size, shape,
+states, messages and motion, with generated code), galleries of every
+variant, input type, state and size, the specialised fields, practical
+forms (registration, login, search, OTP, PIN, profile, product, payment
+with fictional values and dynamic validation) and a runtime JSON theme
+editor. It adapts to phone and desktop widths.
 
 ```bash
 cd example && flutter run

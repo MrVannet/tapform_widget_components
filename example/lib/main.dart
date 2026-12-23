@@ -82,9 +82,10 @@ class _GalleryAppState extends State<GalleryApp> {
               ),
             },
           ),
-          textField: TapformTextFieldStyle(
-            borderType: TapformInputBorderType.outline,
-            borderRadius: _settings.radius,
+          textField: TapformTextFieldThemeData(
+            style: TapformTextFieldStyle(
+              borderRadius: BorderRadius.circular(_settings.radius),
+            ),
           ),
         );
     return ThemeData(colorScheme: scheme, extensions: [components]);

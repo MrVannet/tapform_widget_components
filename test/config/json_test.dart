@@ -45,8 +45,11 @@ void main() {
                  "pressScale": 0.95, "enableAnimation": true,
                  "enableHapticFeedback": true}
     },
-    "textField": {"borderType": "underline", "borderRadius": 8,
-                  "fillColor": "#F5F5F5", "contentPadding": 12}
+    "textField": {"variant": "underline", "size": "large",
+                  "style": {"borderRadius": 8, "backgroundColor": "#F5F5F5",
+                            "contentPadding": 12},
+                  "variants": {"filled": {"borderWidth": 0}},
+                  "motion": {"enableErrorShake": false}}
   }
   ''';
 
@@ -89,8 +92,17 @@ void main() {
       final danger = button.customVariants['danger']!;
       expect(danger.borderColor, const Color(0x80FF0000));
       expect(danger.borderWidth, 2);
-      expect(theme.textField!.borderType, TapformInputBorderType.underline);
-      expect(theme.textField!.contentPadding, const EdgeInsets.all(12));
+      final textField = theme.textField!;
+      expect(textField.variant, TapformTextFieldVariant.underline);
+      expect(textField.size, TapformTextFieldSize.large);
+      expect(textField.style!.borderRadius, BorderRadius.circular(8));
+      expect(textField.style!.backgroundColor, const Color(0xFFF5F5F5));
+      expect(textField.style!.contentPadding, const EdgeInsets.all(12));
+      expect(
+        textField.variants[TapformTextFieldVariant.filled]!.borderWidth,
+        0,
+      );
+      expect(textField.motion!.enableErrorShake, isFalse);
     });
 
     test('equals the equivalent Dart theme and round-trips', () {
@@ -315,9 +327,19 @@ void main() {
       );
       expect(
         () => parse({
-          'textField': {'borderType': 'dashed'},
+          'textField': {'variant': 'dashed'},
         }),
-        throwsStyleError(r'$.textField.borderType'),
+        throwsStyleError(r'$.textField.variant'),
+      );
+      expect(
+        () => parse({
+          'textField': {
+            'style': {
+              'states': {'pressed': {}},
+            },
+          },
+        }),
+        throwsStyleError(r'$.textField.style.states.pressed', 'unknown key'),
       );
       expect(
         () => parse({
@@ -424,7 +446,7 @@ void main() {
 
     test('text field style round-trips', () {
       const style = TapformTextFieldStyle(
-        borderType: TapformInputBorderType.none,
+        shape: TapformTextFieldShape.pill,
         focusedBorderColor: Color(0xFF0000FF),
         labelStyle: TextStyle(fontSize: 11, fontWeight: FontWeight.w300),
       );
