@@ -46,6 +46,13 @@ jobs:
       # Golden images depend on the local fonts and renderer; run them
       # locally with `flutter test --tags golden`.
       - run: flutter test --exclude-tags golden
+      # Catches anything that would make `flutter pub publish` fail
+      # (metadata, archive contents, size). It runs before the example's
+      # `pub get`, which can touch the tracked example/pubspec.lock and
+      # trigger the "modified files" warning. Warnings fail the step.
+      - name: Check pub.dev publishability
+        if: matrix.flutter == 'stable'
+        run: flutter pub publish --dry-run
       - name: Example analyze and test
         working-directory: example
         run: |
