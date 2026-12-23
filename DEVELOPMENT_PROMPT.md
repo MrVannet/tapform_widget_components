@@ -5,7 +5,7 @@ Act as a senior Flutter package engineer and follow SDLC with explicit approval 
 Project: `tapform_widget_components`
 Version: `0.0.1`
 Local path: `/Users/tt-mobile.01/TT-Projects/Research/own_packages/tapform_widget_components`
-Distribution: GitHub only (`https://github.com/MrVannet/tapform_widget_components`), consumed as a Git dependency. Not published to pub.dev (owner decision, 2026-12-22); `pubspec.yaml` sets `publish_to: 'none'`.
+Distribution: pub.dev and GitHub (`https://github.com/MrVannet/tapform_widget_components`). Pushing a `v<version>` tag on main creates the GitHub release and publishes to pub.dev through automated publishing (owner decision, 2026-12-23; it replaces the GitHub-only decision of 2026-12-22). Publishing still needs the owner's approval each time.
 
 Read AGENTS.md and the relevant .github/skills/*/SKILL.md before changing code. Inspect the existing repository, Flutter/Dart versions, Git status and conventions. Do not overwrite existing work. If the package does not exist, propose `flutter create --template=package tapform_widget_components` from its parent directory.
 

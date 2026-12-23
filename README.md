@@ -54,8 +54,13 @@ button themes.
 
 ## Installation
 
-The package is distributed through GitHub and is not published on pub.dev.
-Add it to your app's `pubspec.yaml` as a Git dependency:
+Add the package from pub.dev:
+
+```sh
+flutter pub add tapform_widget_components
+```
+
+Or depend on a release tag from GitHub:
 
 ```yaml
 dependencies:
@@ -65,8 +70,7 @@ dependencies:
       ref: v0.0.1 # a release tag; see the GitHub Releases page
 ```
 
-Then run `flutter pub get`. For a private repository, your machine and CI
-need Git access to it (for example an SSH key or a token).
+Then run `flutter pub get`.
 
 ```dart
 import 'package:tapform_widget_components/tapform_widget_components.dart';
