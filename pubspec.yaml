@@ -13,25 +13,6 @@ topics:
   - theme
   - ui
 
-# Shown on pub.dev. Regenerate with example/screenshot_test/generate.sh.
-screenshots:
-  - description: 'Button gallery with a live preview and generated code.'
-    path: screenshots/1_buttons.webp
-  - description: 'Pill, gradient and icon buttons and the quantity stepper.'
-    path: screenshots/2_button_types.webp
-  - description: 'Text field variants, from outlined to glass.'
-    path: screenshots/3_text_fields.webp
-  - description: 'Date, time, dropdown, tags, file, quantity and OTP fields.'
-    path: screenshots/4_specialised_fields.webp
-  - description: 'A registration form with sync and async validation.'
-    path: screenshots/5_forms.webp
-  - description: 'Live style editor for colours, fonts, weight and shape.'
-    path: screenshots/6_style_editor.webp
-  - description: 'Theme loaded from a strictly validated JSON document.'
-    path: screenshots/7_json_theme.webp
-  - description: 'Text field variants in dark mode.'
-    path: screenshots/8_dark_mode.webp
-
 environment:
   sdk: ^3.6.0
   flutter: ">=3.27.0"
